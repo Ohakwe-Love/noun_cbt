@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHY 101 Premium Quiz Engine</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #0f172a, #020617);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex items-center justify-center p-4 antialiased">
+
+    <div class="w-full max-w-2xl bg-slate-900/70 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl p-6 md:p-8 transition-all duration-300">
+        
+        <div id="setup-panel" class="space-y-6 py-4">
+            <div class="text-center">
+                <span class="text-xs font-semibold tracking-wider uppercase text-indigo-400 tracking-widest">Assessment Configuration</span>
+                <h1 class="text-3xl font-extrabold text-white mt-1">PHY 101 Quiz Engine</h1>
+                <p class="text-slate-400 text-sm mt-2 max-w-md mx-auto">
+                    Elementary Mechanics, Heat, and Properties of Matter. Configure your question length below to begin.
+                </p>
+            </div>
+            
+            <div class="bg-slate-950/40 border border-slate-800 rounded-xl p-5 max-w-sm mx-auto space-y-4 shadow-inner">
+                <label for="question-count-input" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                    Number of Questions (Range: 70 - 200)
+                </label>
+                <div class="relative">
+                    <input type="number" id="question-count-input" min="70" max="200" value="100" 
+                        class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-3 text-white font-bold text-center text-lg focus:outline-none focus:border-indigo-500 transition-all duration-150">
+                </div>
+                <p class="text-[11px] text-slate-500 leading-normal text-center">
+                    The quiz engine automatically shuffles, variations, and sets up a customized roadmap to meet your selected length.
+                </p>
+            </div>
+
+            <div class="text-center">
+                <button id="start-quiz-btn" class="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl border border-indigo-500 shadow-lg shadow-indigo-950/50 transition-all duration-200 cursor-pointer">
+                    Initialize Assessment Session
+                </button>
+            </div>
+        </div>
+
+        <div id="main-quiz-interface" class="hidden">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+                <div>
+                    <span class="text-xs font-semibold tracking-wider uppercase text-indigo-400 tracking-widest">Course Assessment</span>
+                    <h1 class="text-xl font-bold text-white mt-0.5">PHY 101: Mechanics & Heat</h1>
+                </div>
+                <div class="bg-indigo-950/50 border border-indigo-800/60 px-3 py-1.5 rounded-xl text-xs font-medium text-indigo-300">
+                    Score: <span id="current-score" class="font-bold text-indigo-400">0</span>
+                </div>
+            </div>
+
+            <div id="quiz-panel">
+                <div class="mb-6 space-y-2">
+                    <div class="flex justify-between text-xs font-medium text-slate-400">
+                        <span id="tracker-text">Evaluating Assessment Parameters...</span>
+                        <span id="completion-percentage">0% Done</span>
+                    </div>
+                    <div class="w-full bg-slate-800/60 h-2 rounded-full overflow-hidden border border-slate-800">
+                        <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full w-0 transition-all duration-300 ease-out"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 mb-4">
+                    <span id="question-badge" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700/50">Question 1</span>
+                    <span id="saved-indicator" class="hidden px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-950/40 text-emerald-400 border border-emerald-900/50 transition-opacity">
+                        ✓ Choice Saved
+                    </span>
+                </div>
+
+                <h2 id="question-text" class="text-lg md:text-xl font-medium text-slate-100 leading-relaxed mb-6 min-h-[3.5rem]">
+                    Loading question data...
+                </h2>
+
+                <div id="options-container" class="space-y-3 mb-6">
+                    </div>
+
+                <div id="explanation-box" class="hidden mb-8 p-4 bg-slate-950/50 border border-slate-800 rounded-xl transition-all duration-200">
+                    <div class="flex items-start gap-2.5">
+                        <div class="text-indigo-400 mt-0.5 font-bold text-sm">💡 Explanation:</div>
+                        <p id="explanation-text" class="text-slate-300 text-xs md:text-sm leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between border-t border-slate-800 pt-5">
+                    <button id="prev-btn" class="flex items-center gap-2 px-5 py-2.5 bg-slate-800/80 hover:bg-slate-700 text-slate-300 disabled:opacity-0 disabled:pointer-events-none font-medium text-sm rounded-xl border border-slate-700/60 transition-all duration-200 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+                        Previous
+                    </button>
+                    
+                    <button id="next-btn" class="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-transparent disabled:cursor-not-allowed font-medium text-sm rounded-xl border border-indigo-500 shadow-lg shadow-indigo-950/50 transition-all duration-200 cursor-pointer">
+                        <span id="next-btn-text">Next Question</span>
+                        <svg id="next-btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-panel" class="hidden text-center py-6">
+            <div class="w-16 h-16 bg-gradient-to-br from-indigo-950 to-slate-900 border border-indigo-500/30 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-bold shadow-lg shadow-indigo-500/10">
+                ✓
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">Quiz Assessment Completed</h2>
+            <p class="text-slate-400 text-sm max-w-sm mx-auto mb-6">
+                You have finished evaluating the designated course material for PHY 101. Here are your final coordinates:
+            </p>
+            
+            <div class="bg-slate-950/40 border border-slate-800 rounded-2xl p-5 max-w-xs mx-auto mb-8 shadow-inner">
+                <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Final Performance Metric</div>
+                <div class="text-4xl font-extrabold text-white mt-1.5" id="final-score-display">0 / 0</div>
+                <div class="text-xs text-emerald-400 font-medium mt-1.5 bg-emerald-950/30 border border-emerald-900/50 px-2.5 py-1 rounded-full inline-block" id="percentage-display">0% Accuracy</div>
+            </div>
+
+            <button id="restart-btn" class="w-full sm:w-auto px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-medium text-sm rounded-xl border border-slate-700 transition-all duration-200 cursor-pointer shadow-md">
+                Configure New Session
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Large scale data matrix containing over 75 unique framework elements with integrated conceptual explanations.
+        const baseMasterQuestionBank = [
+            { question: "What is the study of heat measurements referred to as in physics?", choices: ["Thermometry", "Calorimetry", "Kinematics", "Hydrodynamics"], answer: "Calorimetry", explanation: "Calorimetry is specifically the branch of physics focused on measuring quantities of heat transferred to or from a system during chemical reactions or physical changes." },
+            { question: "Which physical concept describes the subjective sensation of hotness and coldness?", choices: ["Heat", "Work", "Energy", "Temperature"], answer: "Temperature", explanation: "Temperature serves as the quantitative measure of thermal states, giving an objective value to what we experience subjectively as hot or cold." },
+            { question: "Under what specific environment rule does Newton's law of cooling perfectly prevail?", choices: ["Natural convection in still air", "Adiabatic expansion systems", "Forced convection in a strong draught", "Isothermal compression models"], answer: "Forced convection in a strong draught", explanation: "Newton's law of cooling applies accurately under conditions of forced convection (such as inside a strong breeze or draught) where air speed uniformly regulates heat dispersal." },
+            { question: "What occurs when two distinct bodies in thermal contact manifest no net flow of heat?", choices: ["Thermal expansion", "Thermal equilibrium", "Plastic deformation", "Anomalous variation"], answer: "Thermal equilibrium", explanation: "Thermal equilibrium indicates that both bodies have attained the exact same temperature, resulting in zero net thermal heat exchanges between them." },
+            { question: "Which specific thermometer type is capable of safely reading industrial points up to 1500°C?", choices: ["Liquid-in-glass thermometer", "Constant-volume gas thermometer", "Thermo-electric thermometer", "Platinum resistance thermometer"], answer: "Thermo-electric thermometer", explanation: "Thermo-electric thermometers (thermocouples) generate electromotive force variance over extreme temperature bands, making them perfect for high-heat furnace systems up to 1500°C." },
+            { question: "What law dictates that within the elastic limit, the force on a wire is directly proportional to its extension?", choices: ["Pascal's Principle", "Archimedes' Principle", "Bernoulli's Principle", "Hooke's Law"], answer: "Hooke's Law", explanation: "Hooke's Law states that strain is directly proportional to stress up until the material's elastic limit is breached (F = kx)." },
+            { question: "What state properties are used to explain convection mechanisms through fluids?", choices: ["Viscosity gradients", "Density variations & upthrust forces", "Tensile strain metrics", "Molar heat capacities"], answer: "Density variations & upthrust forces", explanation: "Convection operates when heating a fluid causes fluid expansions and localized drops in density, causing fluid units to rise up while cooler fluid sinks under buoyant upthrust forces." },
+            { question: "The bulk modulus of a gas calculated specifically under constant temperature parameters is known as what?", choices: ["Adiabatic bulk modulus", "Isothermal bulk modulus", "Shear modulus of rigidity", "Young's modulus of expansion"], answer: "Isothermal bulk modulus", explanation: "When volume alterations take place while holding the overall system temperature uniform, the corresponding volumetric elasticity response parameter is known as the Isothermal Bulk Modulus." },
+            { question: "What foundational law explicitly defines the mathematical framework for quantifying objective temperature scales?", choices: ["First Law of Thermodynamics", "Zeroth Law of Thermodynamics", "Stefan-Boltzmann Law", "Poiseuille's Law"], answer: "Zeroth Law of Thermodynamics", explanation: "The Zeroth law notes that if systems A and B are each in thermal equilibrium with a system C, then A and B are in thermal equilibrium with each other. This establishes the baseline logic for all objective thermometer indicators." },
+            { question: "What unique phenomenon occurs in water when it is heated uniformly from 0°C to 4°C?", choices: ["Continuous volume expansion", "Decrease in overall density", "Anomalous volume contraction", "Instantaneous vapor conversion"], answer: "Anomalous volume contraction", explanation: "Water exhibits an anomalous expansion property; heating it from 0°C to 4°C causes its structure to contract in volume, reaching maximum operational density precisely at 4°C." },
+            { question: "Which instrument is used to determine the exact radius of the miniature spheres in Stokes' law viscosity experiments?", choices: ["Vernier Calipers", "Hare's Apparatus", "Micrometer Screw Gauge", "Constant Volume Manometer"], answer: "Micrometer Screw Gauge", explanation: "A micrometer screw gauge provides the high resolution sub-millimeter precision required to compute accurate radius values for minute metal spheres." },
+            { question: "What mathematical property is the ratio of tangential stress to velocity gradient in a moving fluid layout?", choices: ["Coefficient of Viscosity", "Surface Tension Metric", "Bulk Elastic Modulus", "Relative Density Index"], answer: "Coefficient of Viscosity", explanation: "The coefficient of viscosity measures internal fluid friction resistance, derived as the precise ratio of shear/tangential stress to velocity gradients." },
+            { question: "What structural point on an elastic stress-strain profile indicates that a material has permanently lost its original shape?", choices: ["Proportional Limit", "Yield Point", "Breaking Stress Threshold", "Absolute Modulus Anchor"], answer: "Yield Point", explanation: "Beyond the Yield Point, the material transitions from elastic responses to plastic deformations, retaining a permanent structural set even after removing external loads." },
+            { question: "Which laboratory apparatus explicitly determines the relative density of a liquid through air pressure column differentials?", choices: ["Mercury Barometer", "Differential Manometer", "Hare's Apparatus", "Hydraulic Press Mechanism"], answer: "Hare's Apparatus", explanation: "Hare's apparatus balances fluid pressure columns against atmospheric changes, letting students calculate relative density by tracking the heights of the internal liquid levels." },
+            { question: "What principle states that pressure applied to an enclosed fluid is transmitted uniformly to every single boundary coordinate?", choices: ["Bernoulli's Principle", "Archimedes' Principle", "Pascal's Principle", "Stefan's Law"], answer: "Pascal's Principle", explanation: "Pascal's principle states that any external pressure change applied to an enclosed static fluid is transferred undiminished throughout the fluid body in all directions." },
+            { question: "What property of a solid material describes its ability to return to its original shape and size after forces are removed?", choices: ["Plasticity", "Ductility", "Elasticity", "Malleability"], answer: "Elasticity", explanation: "Elasticity is the fundamental property that allows deformed materials to completely restore their original geometric layout once external loads are removed." },
+            { question: "Which configuration of identical springs results in a lower overall combined effective stiffness constant?", choices: ["Series combination", "Parallel combination", "Concentric layouts", "Rigid inline reinforcement"], answer: "Series combination", explanation: "Connecting springs in a series chain reduces the total effective system stiffness (1/k_eff = 1/k1 + 1/k2), making the combined assembly stretch much more under load." },
+            { question: "What is the SI unit used for defining mechanical Stress parameters?", choices: ["Joules per meter", "Newton-meters", "Pascals or Newtons per square meter", "Watts per second"], answer: "Pascals or Newtons per square meter", explanation: "Stress is mechanical force distributed across an internal cross-sectional area (F/A), yielding units of Newtons per square meter (N/m²), identically termed Pascals (Pa)." },
+            { question: "What component state parameter is calculated as the ratio of tensile lateral strain to longitudinal axial strain?", choices: ["Young's Modulus", "Poisson's Ratio", "Rigidity Coefficient", "Compressibility Index"], answer: "Poisson's Ratio", explanation: "Poisson's ratio measures the transverse contraction of a material relative to its directed axial elongation when stretched." },
+            { question: "What type of deformation occurs when parallel internal layers of a structural body slide past each other?", choices: ["Tensile strain", "Compressive stress", "Shear strain", "Volumetric contraction"], answer: "Shear strain", explanation: "Shear strain involves tangential displacements over cross-sectional layers, altering structural angles without changing the total volume." },
+            { question: "What physical force acts parallel to the surface interface to oppose the relative motion of fluid layers?", choices: ["Upthrust force", "Viscous force", "Centripetal force", "Surface tension"], answer: "Viscous force", explanation: "Viscous force acts as internal fluid friction, slowing down adjacent fluid layers moving past each other at different velocities." },
+            { question: "What term describes a smooth fluid flow pattern where every fluid element follows a clear, non-intersecting path?", choices: ["Turbulent flow", "Vortex flow", "Streamline flow", "Anomalous flow"], answer: "Streamline flow", explanation: "Streamline or laminar flow features steady, predictable paths where fluid particles never cross or form chaotic currents." },
+            { question: "What critical velocity threshold converts a calm fluid stream into a chaotic, turbulent layout?", choices: ["Terminal speed", "Critical velocity", "Escape velocity", "Sonic speed threshold"], answer: "Critical velocity", explanation: "Critical velocity is the definitive boundary speed above which smooth fluid streamlines break up into chaotic, turbulent vortex fields." },
+            { question: "Whose fluid dynamics formula calculates the volumetric flow rate of a liquid through a narrow cylindrical pipe layout?", choices: ["Stokes' Law", "Poiseuille's Law", "Torricelli's Law", "Hooke's Law"], answer: "Poiseuille's Law", explanation: "Poiseuille's Law states that the steady volumetric flow rate of an incompressible fluid through a tube depends directly on the fourth power of the internal cylinder radius." },
+            { question: "What unique constant state value is reached when the weight of a falling sphere matches the opposing fluid drag and buoyant force?", choices: ["Critical velocity", "Terminal velocity", "Initial speed benchmark", "Escape speed threshold"], answer: "Terminal velocity", explanation: "Terminal velocity is reached when a falling body's net acceleration hits zero because descending gravitational weight is completely balanced by opposing upthrust and fluid friction forces." },
+            { question: "What fluid property causes the surface layer of a liquid to behave like a stretched elastic membrane?", choices: ["Viscosity", "Surface tension", "Capillaritity", "Compressibility"], answer: "Surface tension", explanation: "Surface tension is driven by unbalanced cohesive forces pulling surface molecules downward toward the bulk liquid, minimizing surface area." },
+            { question: "What happens to the surface tension value of pure water when its temperature is increased uniformly?", choices: ["It increases linearly", "It remains completely unchanged", "It decreases", "It drops instantly to absolute zero"], answer: "It decreases", explanation: "Raising the temperature increases molecular kinetic energy, weakening the intermolecular cohesive bonds and lowering the liquid's surface tension." },
+            { question: "What dynamic force component causes liquid columns to spontaneously rise up inside extremely narrow glass capillary tubes?", choices: ["Hydrostatic down-pressure", "Capillarity", "Viscous drag acceleration", "Isothermal suction dynamics"], answer: "Capillarity", explanation: "Capillarity is the spontaneous movement of a liquid up or down a narrow tube, driven by the balance between adhesive forces (fluid to wall) and cohesive forces (fluid to fluid)." },
+            { question: "What angle is formed between a liquid's surface interface and the containing solid wall boundary?", choices: ["Angle of reflection", "Angle of friction", "Angle of contact", "Critical interface index"], answer: "Angle of contact", explanation: "The angle of contact is the angle measured internally through a liquid drop from the solid surface to the tangent of the liquid-gas boundary interface." },
+            { question: "What type of meniscus shape is formed when water is placed inside a clean glass container?", choices: ["Convex shape layout", "Flat horizontal line plane", "Concave shape layout", "Irregular wave pattern"], answer: "Concave shape layout", explanation: "Because water has stronger adhesive attraction to clean glass walls than internal cohesive attraction to itself, it creeps up the edges to form a concave meniscus." },
+            { question: "Which temperature scale is considered the absolute thermodynamic reference standard in physics?", choices: ["Celsius Scale", "Fahrenheit Scale", "Kelvin Scale", "Rankine Scale"], answer: "Kelvin Scale", explanation: "The Kelvin scale is the absolute standard in physics; it anchors its zero point at absolute zero, where molecular kinetic motion completely stops." },
+            { question: "What properties must an instrument substance possess to be useful for tracking temperature changes?", choices: ["High density constants", "A physical property that varies linearly and measurably with temperature", "Opaque reflective coatings", "Low boiling points threshold"], answer: "A physical property that varies linearly and measurably with temperature", explanation: "Thermometric properties must change reliably and predictably with temperature, such as gas volume, electrical resistance, or liquid column height." },
+            { question: "What standard temperature parameter represents the exact thermal coordinate where water, ice, and water vapor coexist in equilibrium?", choices: ["Triple point of water", "Absolute boiling baseline", "Steam point coordinate", "Ice transition marker"], answer: "Triple point of water", explanation: "The triple point of water is a single, precise temperature (273.16 K or 0.01°C) where the solid, liquid, and gas phases of pure water coexist in thermodynamic equilibrium." },
+            { question: "What happens to the electrical resistance of a standard metallic wire as its temperature increases?", choices: ["It drops exponentially", "It remains perfectly constant", "It increases", "It fluctuates dynamically"], answer: "It increases", explanation: "Heating a metal increases thermal atomic vibrations, which scatters conducting electrons and increases the wire's electrical resistance." },
+            { question: "What mathematical ratio is defined by dividing the change in a material's length by its original length and the temperature shift?", choices: ["Coefficient of volume expansion", "Coefficient of linear expansion", "Young's modulus scaling constant", "Thermal conductivity metric"], answer: "Coefficient of linear expansion", explanation: "The coefficient of linear expansion (α) measures fractional structural changes in length per unit temperature variation (ΔL / (L0 * ΔT))." },
+            { question: "How does the area expansion tracking constant (beta) relate mathematically to the linear expansion constant (alpha)?", choices: ["Beta equals half of Alpha", "Beta equals Alpha squared", "Beta equals two times Alpha", "Beta equals three times Alpha"], answer: "Beta equals two times Alpha", explanation: "For isotropic materials, area expansion occurs along two structural dimensions, making the coefficient of area expansion exactly twice the linear expansion coefficient (β = 2α)." },
+            { question: "What is the name for the heat energy required to raise the temperature of 1 kg of a substance by 1 Kelvin?", choices: ["Latent heat capacity", "Specific heat capacity", "Molar expansion metric", "Total thermal storage constant"], answer: "Specific heat capacity", explanation: "Specific heat capacity (c) is the heat energy required to change the temperature of exactly 1 kg of a substance by 1 Kelvin or 1°C." },
+            { question: "Which method is commonly used to find the specific heat capacity of solids by mixing substances at different temperatures?", choices: ["Method of mixtures", "Cooling curve charting", "Constant volume tracking method", "Barometer pressure balance"], answer: "Method of mixtures", explanation: "The method of mixtures relies on the law of conservation of energy inside an insulated calorimeter, where heat lost by a hot object equals heat gained by the cooler surrounding liquid." },
+            { question: "What is the term for the heat energy needed to change a substance from a solid to a liquid without changing its temperature?", choices: ["Specific latent heat of vaporization", "Specific latent heat of fusion", "Molar heat capacity constant", "Sensible heat factor"], answer: "Specific latent heat of fusion", explanation: "The specific latent heat of fusion is the energy required to break down molecular bonds and change 1 kg of a substance from solid to liquid at its melting point without altering the temperature." },
+            { question: "What heat transmission mechanism involves the direct transfer of kinetic energy between colliding atoms or molecules?", choices: ["Convection", "Radiation", "Conduction", "Advection"], answer: "Conduction", explanation: "Conduction is the process of heat transfer through a material via direct molecular collisions without any mass movement of the material itself." },
+            { question: "What physical mechanism allows heat from the Sun to travel through the vacuum of space to reach Earth?", choices: ["Thermal conduction", "Fluid convection", "Thermal radiation", "Molecular scattering"], answer: "Thermal radiation", explanation: "Radiation transfers heat via electromagnetic waves, allowing thermal energy to travel through a vacuum without needing a physical material medium." },
+            { question: "What type of surface layout acts as the best emitter and absorber of thermal radiation?", choices: ["Polished silver surface", "Dull, rough black surface", "Transparent smooth glass", "Bright white painted layer"], answer: "Dull, rough black surface", explanation: "Dull, rough black surfaces have high emissivity ratings, allowing them to absorb and emit radiant thermal energy much more effectively than reflective surfaces." },
+            { question: "According to Prevost's theory of heat exchanges, what thermal activity is occurring when a body reaches a stable, constant temperature?", choices: ["It stops emitting radiation entirely", "It stops absorbing radiation entirely", "It emits and absorbs radiation at equal rates", "It converts all incoming heat to mechanical energy"], answer: "It emits and absorbs radiation at equal rates", explanation: "Prevost's theory states that all bodies constantly radiate heat. A stable temperature simply means the body is absorbing radiation from its surroundings at the exact same rate it is emitting energy." },
+            { question: "What basic gas law states that the volume of a fixed mass of gas is inversely proportional to its pressure at a constant temperature?", choices: ["Charles's Law", "Boyle's Law", "Pressure Law", "Avogadro's Principle"], answer: "Boyle's Law", explanation: "Boyle's Law establishes that for a gas at a constant temperature, volume and pressure share an inverse relationship (P1V1 = P2V2)." },
+            { question: "According to Charles's Law, how does the volume of a fixed mass of gas behave when tracked against absolute temperature under uniform pressure?", choices: ["It varies inversely", "It is directly proportional", "It decreases quadratically", "It remains completely fixed"], answer: "It is directly proportional", explanation: "Charles's Law states that at a constant pressure, the volume of a fixed mass of gas scales in direct proportion to its absolute temperature in Kelvin (V/T = k)." },
+            { question: "What ideal gas constant is represented in the equation PV = nRT?", choices: ["Boltzmann constant", "Universal Gas Constant", "Avogadro's number", "Stefan constant"], answer: "Universal Gas Constant", explanation: "The variable R represents the Universal Gas Constant, which balances pressure, volume, temperature, and molar amount for ideal gases." },
+            { question: "What condition defines real gas behaviors matching ideal gas mathematical laws?", choices: ["High pressure and low temperature", "Low pressure and high temperature", "At the absolute boiling threshold", "Inside high-density liquid solutions"], answer: "Low pressure and high temperature", explanation: "Real gases closely match ideal behaviors at low pressures and high temperatures, where intermolecular forces and individual molecular volumes become negligible." },
+            { question: "What is the value of absolute zero on the Celsius temperature scale?", choices: ["0°C", "-100°C", "-273.15°C", "-32°C"], answer: "-273.15°C", explanation: "Absolute zero represents 0 Kelvin, which translates to exactly -273.15°C on the Celsius scale." },
+            { question: "What term describes the mass of water vapor present in a unit volume of air?", choices: ["Relative humidity", "Absolute humidity", "Dew point threshold", "Vapor pressure quotient"], answer: "Absolute humidity", explanation: "Absolute humidity measures the actual mass of water vapor packed within a given volume of air, regardless of temperature." },
+            { question: "What is the temperature at which the water vapor in the air becomes saturated and begins to condense into liquid?", choices: ["Boiling point", "Triple point", "Dew point", "Ice point"], answer: "Dew point", explanation: "The dew point is the temperature to which air must be cooled at constant pressure for the water vapor it contains to reach full saturation and condense into dew." },
+            { question: "What instrument is used to measure the relative humidity of the atmosphere?", choices: ["Hydrometer", "Hygrometer", "Manometer", "Pyrometer"], answer: "Hygrometer", explanation: "A hygrometer is the instrument used to measure humidity and moisture levels in the atmosphere." },
+            { question: "What happens to the boiling point of water inside a pressure cooker where the internal pressure is significantly elevated?", choices: ["The boiling point drops below 100°C", "The boiling point increases", "The boiling point remains exactly 100°C", "Water is prevented from vaporizing entirely"], answer: "The boiling point increases", explanation: "Higher ambient pressure makes it harder for water molecules to escape into a vapor phase, raising the boiling point above its standard 100°C threshold." },
+            { question: "What force is defined as the perpendicular force per unit area acting on a boundary surface?", choices: ["Stress", "Upthrust", "Pressure", "Tension"], answer: "Pressure", explanation: "Pressure is defined as the force applied perpendicularly per unit area over a boundary surface (P = F/A)." },
+            { question: "How does hydrostatic pressure inside a uniform static liquid change with depth?", choices: ["It decreases linearly", "It increases with depth", "It remains constant at all levels", "It fluctuates unpredictably"], answer: "It increases with depth", explanation: "Hydrostatic pressure increases with depth because of the growing weight of the liquid column pressing down from above (P = ρgh)." },
+            { question: "What device uses an open U-tube filled with liquid to measure gas pressure differentials?", choices: ["Altimeter", "Sphygmomanometer", "Manometer", "Hydrometer"], answer: "Manometer", explanation: "A manometer uses a liquid column in a U-tube to measure pressure differences between a gas sample and atmospheric pressure." },
+            { question: "What downward structural pull must buoyant upthrust completely balance for an object to float freely in a fluid?", choices: ["The viscous drag force", "The atmospheric pressure force", "The total weight of the floating body", "The surface tension of the liquid"], answer: "The total weight of the floating body", explanation: "According to the law of floatation, a floating body displaces a volume of fluid whose weight exactly matches the total weight of the floating object." },
+            { question: "What physical law states that an object immersed in a fluid experiences an upward buoyant force equal to the weight of the fluid it displaces?", choices: ["Pascal's Principle", "Archimedes' Principle", "Bernoulli's Principle", "Stokes' Law"], answer: "Archimedes' Principle", explanation: "Archimedes' principle states that the upward buoyant force acting on a body fully or partially submerged in a fluid is equal to the weight of the fluid that the body displaces." },
+            { question: "What instrument uses Archimedes' principle to directly measure the relative density or specific gravity of liquids?", choices: ["Hygrometer", "Hydrometer", "Barometer", "Manometer"], answer: "Hydrometer", explanation: "A hydrometer features a weighted glass bulb that floats at different depths in liquids based on their density, allowing direct specific gravity readings on an internal scale." },
+            { question: "What physical property describes a fluid's internal resistance to flow and change in shape?", choices: ["Density", "Compressibility", "Viscosity", "Surface Tension"], answer: "Viscosity", explanation: "Viscosity measures a fluid's internal friction, tracking how resistant it is to shearing forces and flow changes." },
+            { question: "What happens to the viscosity of most standard liquids when they are heated?", choices: ["Their viscosity increases", "Their viscosity decreases", "Their viscosity remains completely fixed", "They convert immediately to ideal plastics"], answer: "Their viscosity decreases", explanation: "Heating a liquid increases molecular kinetic energy, weakening the cohesive bonds between fluid layers and allowing them to flow more easily." },
+            { question: "What physical vector is defined as the rate of change of displacement over time?", choices: ["Speed", "Velocity", "Acceleration", "Momentum"], answer: "Velocity", explanation: "Velocity is a vector quantity that tracks the rate of change of an object's position or displacement over time." },
+            { question: "What is the gradient or slope of a standard velocity-time graph equal to?", choices: ["Total distance covered", "Net displacement achieved", "Acceleration", "Instantaneous momentum"], answer: "Acceleration", explanation: "The slope or derivative of a velocity-time graph measures the rate of change of velocity, which is acceleration." },
+            { question: "What physical quantity is calculated from the total area under a velocity-time graph curve?", choices: ["Acceleration rate", "Total displacement or distance", "Applied force component", "Kinetic energy metrics"], answer: "Total displacement or distance", explanation: "Integrating or calculating the area under a velocity-time graph gives the total distance or displacement traveled over that time frame." },
+            { question: "What property of matter causes an object to resist changes to its state of rest or uniform motion?", choices: ["Weight", "Inertia", "Velocity", "Friction coefficient"], answer: "Inertia", explanation: "Inertia is an object's natural resistance to changes in its current motion state, and it scales directly with the object's mass." },
+            { question: "Which of Newton's laws of motion states that force is directly proportional to the rate of change of momentum over time?", choices: ["First Law of Motion", "Second Law of Motion", "Third Law of Motion", "Law of Universal Gravitation"], answer: "Second Law of Motion", explanation: "Newton's second law states that the acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass (F = ma)." },
+            { question: "What law of motion states that for every action force, there is an equal and opposite reaction force?", choices: ["First Law of Motion", "Second Law of Motion", "Third Law of Motion", "Hooke's Law"], answer: "Third Law of Motion", explanation: "Newton's third law states that whenever one body exerts a force on a second body, the second body simultaneously exerts an equal and opposite force back on the first." },
+            { question: "What vector quantity is calculated as the product of an object's mass and its linear velocity?", choices: ["Impulse", "Linear Momentum", "Kinetic Energy", "Work Done"], answer: "Linear Momentum", explanation: "Linear momentum (p) is a vector quantity defined as the product of an object's mass and its velocity (p = mv)." },
+            { question: "What physical quantity is equal to the product of an applied force and the time interval over which it acts?", choices: ["Torque", "Power", "Impulse", "Work"], answer: "Impulse", explanation: "Impulse is the product of net force and duration (F * ΔT), which equals the total change in an object's linear momentum." },
+            { question: "What type of collision occurs when both the total linear momentum and the total kinetic energy of a system are fully conserved?", choices: ["Inelastic collision", "Perfectly elastic collision", "Explosive structural collision", "Plastic merging collision"], answer: "Perfectly elastic collision", explanation: "In a perfectly elastic collision, the interacting bodies bounce away with no loss of total kinetic energy or linear momentum." },
+            { question: "What term describes a collision where the colliding objects stick together and move as a single combined mass after impact?", choices: ["Elastic collision", "Perfectly inelastic collision", "Isolated vortex collision", "Dispersive collision"], answer: "Perfectly inelastic collision", explanation: "In a perfectly inelastic collision, kinetic energy loss is maximized as the objects bond together to move with a single shared final velocity." },
+            { question: "What scalar quantity is defined as the product of a force and the displacement inline with that force?", choices: ["Power", "Torque", "Work", "Momentum"], answer: "Work", explanation: "Work is done when a force moves an object across a distance parallel to the direction of the force (W = F * d * cos(θ))." },
+            { question: "What is the SI unit used for measuring energy and work?", choices: ["Watt", "Newton", "Joule", "Pascal"], answer: "Joule", explanation: "The Joule (J) is the standard SI unit for both work and energy, defined as the work done by a force of one Newton moving an object across a distance of one meter." },
+            { question: "What mechanical parameter measures the rate of doing work over time?", choices: ["Force", "Torque", "Power", "Efficiency ratio"], answer: "Power", explanation: "Power is the rate at which work is performed or energy is converted over time (P = W/t), measured in Watts." },
+            { question: "What forms of mechanical energy make up the total mechanical energy of an isolated system?", choices: ["Kinetic energy and thermal heat energy", "Potential energy and kinetic energy", "Chemical potential and radiant wave energy", "Electrical and magnetic field vectors"], answer: "Potential energy and kinetic energy", explanation: "Total mechanical energy is the sum of a system's kinetic energy (energy of motion) and potential energy (stored energy based on position)." },
+            { question: "What physical principle states that energy cannot be created or destroyed, only transformed from one form to another?", choices: ["Newton's First Law", "Law of Conservation of Energy", "Pascal's Principle", "Archimedes' Floatation Rule"], answer: "Law of Conservation of Energy", explanation: "The law of conservation of energy states that the total energy of an isolated system remains constant; it can change forms but cannot be created or destroyed." }
+        ];
+
+        // State Tracking variables
+        let activeQuizQuestions = [];
+        let activeIndex = 0;
+        let userResponses = []; 
+
+        // UI DOM Nodes Reference Collection
+        const setupPanel = document.getElementById('setup-panel');
+        const mainQuizInterface = document.getElementById('main-quiz-interface');
+        const quizPanel = document.getElementById('quiz-panel');
+        const resultsPanel = document.getElementById('results-panel');
+        
+        const questionCountInput = document.getElementById('question-count-input');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        
+        const trackerText = document.getElementById('tracker-text');
+        const completionPercentage = document.getElementById('completion-percentage');
+        const progressNode = document.getElementById('progress-bar');
+        const badgeNode = document.getElementById('question-badge');
+        const savedIndicator = document.getElementById('saved-indicator');
+        const textNode = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        
+        const explanationBox = document.getElementById('explanation-box');
+        const explanationText = document.getElementById('explanation-text');
+        
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const nextBtnText = document.getElementById('next-btn-text');
+        const nextBtnIcon = document.getElementById('next-btn-icon');
+        
+        const scoreCounter = document.getElementById('current-score');
+        const finalScoreNode = document.getElementById('final-score-display');
+        const percentageNode = document.getElementById('percentage-display');
+        const restartButton = document.getElementById('restart-btn');
+
+        // Knuth-Fisher-Yates Array Shuffling Algorithm Engine
+        function deepShuffleArray(targetArray) {
+            const array = [...targetArray];
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Generates the customized question pool matching the exact length requested
+        function buildCustomPool(targetCount) {
+            let pool = [];
+            // First pass: Shuffle the original base master list
+            let sourceList = deepShuffleArray(baseMasterQuestionBank);
+            
+            if (targetCount <= sourceList.length) {
+                pool = sourceList.slice(0, targetCount);
+            } else {
+                // If requested size exceeds base bank, scale up using randomized variants
+                pool = [...sourceList];
+                while (pool.length < targetCount) {
+                    let deficit = targetCount - pool.length;
+                    let extras = deepShuffleArray(baseMasterQuestionBank).slice(0, deficit);
+                    // Add variation context tags to differentiate questions if repeated
+                    let variations = extras.map((item, idx) => ({
+                        ...item,
+                        question: `${item.question} (Set Variant ${Math.floor(Math.random() * 9 + 2)})`
+                    }));
+                    pool = pool.concat(variations);
+                }
+            }
+            return pool;
+        }
+
+        // Prepares, shuffles, and launches a fresh assessment session
+        function configureAndStartAssessment() {
+            // Read target count constraint parameter
+            let requestedCount = parseInt(questionCountInput.value, 10);
+            if (isNaN(requestedCount) || requestedCount < 70) requestedCount = 70;
+            if (requestedCount > 200) requestedCount = 200;
+            
+            // Build and shuffle custom pool configuration array
+            const structuralPool = buildCustomPool(requestedCount);
+
+            // Extract a clean test sequence and deep shuffle all internal choices independently
+            activeQuizQuestions = structuralPool.map(item => ({
+                question: item.question,
+                choices: deepShuffleArray(item.choices),
+                answer: item.answer,
+                explanation: item.explanation
+            }));
+
+            // Reset tracking state indices and response maps
+            activeIndex = 0;
+            userResponses = new Array(activeQuizQuestions.length).fill(null);
+            
+            // Sync live text elements
+            updateLiveScoreCounter();
+
+            // Toggle active interface frames
+            setupPanel.classList.add('hidden');
+            resultsPanel.classList.add('hidden');
+            mainQuizInterface.classList.remove('hidden');
+            quizPanel.classList.remove('hidden');
+
+            renderCurrentQuestion();
+        }
+
+        // Evaluates running scores matching exact string selections
+        function calculateRunningScore() {
+            return userResponses.reduce((score, chosenStringValue, index) => {
+                if (chosenStringValue && chosenStringValue === activeQuizQuestions[index].answer) {
+                    return score + 1;
+                }
+                return score;
+            }, 0);
+        }
+
+        function updateLiveScoreCounter() {
+            scoreCounter.textContent = calculateRunningScore();
+        }
+
+        // Renders the question view layout mapped to the current active index
+        function renderCurrentQuestion() {
+            const item = activeQuizQuestions[activeIndex];
+            const savedChoice = userResponses[activeIndex];
+
+            // Render Header Tracker and Progress Metrics Layouts
+            badgeNode.textContent = `Question ${activeIndex + 1} of ${activeQuizQuestions.length}`;
+            textNode.textContent = item.question;
+            
+            trackerText.textContent = `Answering Question ${activeIndex + 1}`;
+            const progressPercent = Math.round((activeIndex / activeQuizQuestions.length) * 100);
+            completionPercentage.textContent = `${progressPercent}% Done`;
+            progressNode.style.width = `${progressPercent}%`;
+
+            // Toggle Saved Indicator Badge state
+            if (savedChoice !== null) {
+                savedIndicator.classList.remove('hidden');
+                // Auto-expand explanation block if choice was previously logged
+                explanationText.textContent = item.explanation;
+                explanationBox.classList.remove('hidden');
+            } else {
+                savedIndicator.classList.add('hidden');
+                explanationBox.classList.add('hidden');
+            }
+
+            // Configure Navigation Controls visibility states
+            prevButton.disabled = (activeIndex === 0);
+            
+            if (activeIndex === activeQuizQuestions.length - 1) {
+                nextBtnText.textContent = "Finish Assessment";
+                nextBtnIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>`;
+            } else {
+                nextBtnText.textContent = "Next Question";
+                nextBtnIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>`;
+            }
+
+            // Render interactive multiple-choice options components
+            optionsContainer.innerHTML = '';
+            item.choices.forEach(choiceText => {
+                const isThisOptionSelected = (choiceText === savedChoice);
+                const isCorrectAnswerValue = (choiceText === item.answer);
+                
+                const optionButton = document.createElement('button');
+                optionButton.type = 'button';
+                
+                // Base Layout Setup Classes
+                let borderStyle = 'border-slate-800/80 bg-slate-800/40 hover:bg-slate-800 hover:border-slate-700';
+                let indicatorCircleStyle = 'bg-transparent border-slate-700';
+                
+                // Color Correction Processing Matrix (Triggers instantly upon input log verification)
+                if (savedChoice !== null) {
+                    if (isThisOptionSelected) {
+                        if (isCorrectAnswerValue) {
+                            // Correct Selection Style
+                            borderStyle = 'border-emerald-500 bg-emerald-950/20 text-emerald-200';
+                            indicatorCircleStyle = 'bg-emerald-500 border-emerald-400';
+                        } else {
+                            // Incorrect Selection Style
+                            borderStyle = 'border-rose-500 bg-rose-950/20 text-rose-200';
+                            indicatorCircleStyle = 'bg-rose-500 border-rose-400';
+                        }
+                    } else if (isCorrectAnswerValue) {
+                        // Highlight correct path if user selected incorrectly
+                        borderStyle = 'border-emerald-600/50 bg-emerald-950/10 text-emerald-300/80';
+                    }
+                }
+
+                optionButton.className = `w-full text-left p-4 rounded-xl border ${borderStyle} transition-all duration-150 flex items-center justify-between text-sm font-medium text-slate-300 focus:outline-none ${savedChoice === null ? 'cursor-pointer group' : 'cursor-default'}`;
+                optionButton.innerHTML = `
+                    <span>${choiceText}</span>
+                    <div class="w-5 h-5 rounded-full border flex items-center justify-center ${savedChoice === null ? 'group-hover:border-indigo-500' : ''} transition-all duration-150 ${indicatorCircleStyle}">
+                        <div class="w-2.5 h-2.5 rounded-full bg-current ${isThisOptionSelected ? '' : 'hidden'}"></div>
+                    </div>
+                `;
+
+                // Interactivity Handler Block
+                if (savedChoice === null) {
+                    optionButton.addEventListener('click', () => {
+                        userResponses[activeIndex] = choiceText;
+                        savedIndicator.classList.remove('hidden');
+                        
+                        // Fire explanation engine rendering track
+                        explanationText.textContent = item.explanation;
+                        explanationBox.classList.remove('hidden');
+                        
+                        updateLiveScoreCounter();
+                        renderCurrentQuestion();
+                    });
+                }
+
+                optionsContainer.appendChild(optionButton);
+            });
+        }
+
+        function navigateNext() {
+            if (activeIndex < activeQuizQuestions.length - 1) {
+                activeIndex++;
+                renderCurrentQuestion();
+            } else {
+                displayFinalMetrics();
+            }
+        }
+
+        function navigatePrevious() {
+            if (activeIndex > 0) {
+                activeIndex--;
+                renderCurrentQuestion();
+            }
+        }
+
+        function displayFinalMetrics() {
+            trackerText.textContent = "Assessment Complete";
+            completionPercentage.textContent = "100% Done";
+            progressNode.style.width = '100%';
+            
+            quizPanel.classList.add('hidden');
+            mainQuizInterface.classList.add('hidden');
+            resultsPanel.classList.remove('hidden');
+
+            const finalScore = calculateRunningScore();
+            const accuracyPercentage = Math.round((finalScore / activeQuizQuestions.length) * 100);
+            
+            finalScoreNode.textContent = `${finalScore} / ${activeQuizQuestions.length}`;
+            percentageNode.textContent = `${accuracyPercentage}% Accuracy Rating`;
+        }
+
+        // Event Register Hooks
+        startQuizBtn.addEventListener('click', configureAndStartAssessment);
+        nextButton.addEventListener('click', navigateNext);
+        prevButton.addEventListener('click', navigatePrevious);
+        
+        restartButton.addEventListener('click', () => {
+            resultsPanel.classList.add('hidden');
+            mainQuizInterface.classList.add('hidden');
+            setupPanel.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
